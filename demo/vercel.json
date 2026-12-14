@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs",
   "buildCommand": "mkdir -p /vercel/output/static && { if [ -d demo ]; then tar -c -C demo .; else tar -c .; fi; } | tar -x -C /vercel/output/static",
   "installCommand": "",
   "outputDirectory": "."
