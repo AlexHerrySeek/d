@@ -2,11 +2,11 @@ import Foundation
 
 /// Typed failure raised by the SDK.
 public struct KeySystemError: Error, CustomStringConvertible, Sendable {
-    /// Stable machine-readable code (for example `INVALID_KEY` or `HTTP_ERROR`). */
+    /// Stable machine-readable code (for example `INVALID_KEY` or `HTTP_ERROR`).
     public let code: String
-    /// Human-readable description safe to show in diagnostics. */
+    /// Human-readable description safe to show in diagnostics.
     public let message: String
-    /// HTTP status when the failure originated from a response. */
+    /// HTTP status when the failure originated from a response.
     public let httpStatus: Int?
 
     public init(code: String, message: String, httpStatus: Int? = nil) {

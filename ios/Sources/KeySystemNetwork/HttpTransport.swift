@@ -1,6 +1,6 @@
 import Foundation
 
-/// Minimal HTTP result type used by the API client. */
+/// Minimal HTTP result type used by the API client.
 public struct HttpResponse: Sendable {
     public let status: Int
     public let body: String
@@ -11,7 +11,7 @@ public struct HttpResponse: Sendable {
     }
 }
 
-/// Transport abstraction so tests can substitute a fake server. */
+/// Transport abstraction so tests can substitute a fake server.
 public protocol HttpTransport {
     func execute(
         method: String,
@@ -21,7 +21,7 @@ public protocol HttpTransport {
     ) async throws -> HttpResponse
 }
 
-/// `URLSession`-backed transport with conservative resource limits. */
+/// `URLSession`-backed transport with conservative resource limits.
 public struct URLSessionTransport: HttpTransport {
     private let session: URLSession
 

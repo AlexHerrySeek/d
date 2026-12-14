@@ -48,7 +48,7 @@ public final class ApiClient {
     private var token: String?
     private var tokenExpiresAt: Date?
 
-    /// Current bearer token, or `nil` before the first authenticated call. */
+    /// Current bearer token, or `nil` before the first authenticated call.
     public var sessionToken: String? {
         lock.lock(); defer { lock.unlock() }
         return token

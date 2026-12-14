@@ -13,7 +13,7 @@ public struct KeychainStore {
 
     private static let accessibility = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
 
-    /// Store raw key material (32-byte P-256 scalar) under [account]. */
+    /// Store raw key material (32-byte P-256 scalar) under [account].
     public static func saveData(_ data: Data, account: String) throws {
         try delete(account: account)
         let query: [String: Any] = [
@@ -29,7 +29,7 @@ public struct KeychainStore {
         }
     }
 
-    /// Return stored data, or `nil` when no item exists. */
+    /// Return stored data, or `nil` when no item exists.
     public static func loadData(account: String) throws -> Data? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
