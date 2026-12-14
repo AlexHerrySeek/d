@@ -113,11 +113,11 @@ export function DemoGetKeyClient({ platform }: { platform: DemoPlatform }) {
           <span>{platform === "android" ? "9:41" : "9:41"}</span>
           <div className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" /><span className="h-1.5 w-1.5 rounded-full bg-current opacity-50" /><span className="h-1.5 w-1.5 rounded-full bg-current opacity-30" /></div>
         </div>
-        {platform === "android" ? <div className="h-2 bg-gradient-to-r from-violet-500 via-purple-500 to-cyan-400" /> : null}
+        {platform === "android" ? <div className="h-2 bg-gradient-to-r from-primary/90 via-primary/40 to-cyan-400/50" /> : null}
         <div className="flex-1 overflow-y-auto px-5 pb-6 pt-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/20 text-violet-300"><KeyRound className="h-5 w-5" /></div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary"><KeyRound className="h-5 w-5" /></div>
               <div><p className="text-sm font-semibold text-white">ZUME KEY</p><p className="text-[10px] text-neutral-400">{appName}</p></div>
             </div>
             <Badge variant="outline" className="text-[10px] text-emerald-300">Secure</Badge>
@@ -127,7 +127,7 @@ export function DemoGetKeyClient({ platform }: { platform: DemoPlatform }) {
             <h1 className="mt-1 text-3xl font-semibold leading-tight tracking-tight text-white">Get your key</h1>
             <p className="mt-2 text-xs leading-5 text-neutral-400">Connect this {platform === "android" ? "Android" : "iOS"} demo device and complete a server-verified checkpoint.</p>
           </div>
-          {loading ? <div className="mt-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4"><Loader2 className="h-5 w-5 animate-spin text-violet-300" /><div><p className="text-sm text-white">Connecting device…</p><p className="text-xs text-neutral-400">Registering and checking key state.</p></div></div> : error ? (
+          {loading ? <div className="mt-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4"><Loader2 className="h-5 w-5 animate-spin text-primary" /><div><p className="text-sm text-white">Connecting device…</p><p className="text-xs text-neutral-400">Registering and checking key state.</p></div></div> : error ? (
             <div className="mt-6 rounded-2xl border border-red-400/25 bg-red-500/10 p-4">
               <div className="flex items-start gap-2"><AlertTriangle className="mt-0.5 h-4 w-4 text-red-300" /><div><p className="text-sm font-medium text-red-200">Unable to connect</p><p className="mt-1 text-xs leading-5 text-neutral-400">{error}</p></div></div>
               <Button className="mt-3 w-full" variant="outline" onClick={() => window.location.reload()}>Retry</Button>
@@ -155,7 +155,7 @@ export function DemoGetKeyClient({ platform }: { platform: DemoPlatform }) {
         <div className={`flex items-center justify-around border-t px-5 py-3 text-[10px] ${platform === "android" ? "border-white/10 bg-white/5" : "border-white/10 bg-white/5"}`}>
           <span className="flex flex-col items-center gap-1 text-neutral-400"><Smartphone className="h-4 w-4" />Device</span>
           <span className="flex flex-col items-center gap-1 text-neutral-400"><Fingerprint className="h-4 w-4" />HWID</span>
-          <span className="flex flex-col items-center gap-1 text-violet-300"><KeyRound className="h-4 w-4" />Key</span>
+          <span className="flex flex-col items-center gap-1 text-primary"><KeyRound className="h-4 w-4" />Key</span>
         </div>
       </div>
       <div className="mx-auto mt-6 flex max-w-[430px] items-center justify-between text-[11px] text-neutral-500">

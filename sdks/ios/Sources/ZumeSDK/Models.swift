@@ -27,14 +27,21 @@ public struct RegistrationResult: Codable, Sendable, Equatable {
 /// A single checkpoint step returned by the server.
 public struct CheckpointStep: Codable, Sendable, Identifiable, Equatable {
     public let id: String
-    public let order: Int
-    public let title: String
+    public let position: Int
+    public let name: String
     public let description: String
     public let required: Bool
+    public let type: String
+    public let config: [String: AnyHashable]?
 
     enum CodingKeys: String, CodingKey {
-        case id, order, title, description, required
+        case id, position, name, description, required, type, config
     }
+
+    /// Alias for `position` — prefer `position`.
+    public var order: Int { position }
+    /// Alias for `name` — prefer `name`.
+    public var title: String { name }
 }
 
 /// Checkpoint session returned by `/api/checkpoint/create`.
@@ -77,6 +84,8 @@ public struct KeyStatus: Codable, Sendable, Equatable {
     public let activatedAt: String?
     public let expiresAt: String?
     public let remainingMs: Int?
+    /// Present only while the key is active.
+    public let key: String?
 }
 
 /// One entry in `/api/key/history`.

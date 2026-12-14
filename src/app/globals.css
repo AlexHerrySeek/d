@@ -2,53 +2,130 @@
 @tailwind components;
 @tailwind utilities;
 
+/* --------------------------------------------------------------------------
+   ZUME "vault" theme
+   Ink surfaces, hairline rules and a single brass signal colour. Colour is
+   used sparingly: brass = action/emphasis, steel = secondary text, one cool
+   tint reserved for informational states.
+   -------------------------------------------------------------------------- */
 :root {
   color-scheme: dark;
-  --background: 13 17 31;
-  --foreground: 226 232 240;
-  --card: 17 24 39;
-  --card-foreground: 226 232 240;
-  --popover: 17 24 39;
-  --popover-foreground: 226 232 240;
-  --primary: 139 92 246;
-  --primary-foreground: 255 255 255;
-  --secondary: 30 41 59;
-  --secondary-foreground: 226 232 240;
-  --muted: 30 41 59;
-  --muted-foreground: 148 163 184;
-  --accent: 30 41 59;
-  --accent-foreground: 226 232 240;
-  --destructive: 248 113 113;
-  --destructive-foreground: 255 255 255;
-  --border: 51 65 85;
-  --input: 30 41 59;
-  --ring: 167 139 250;
-  --cyan: 34 211 238;
-  --cyan-foreground: 8 47 73;
-  --sidebar: 15 23 42;
-  --sidebar-foreground: 148 163 184;
-  --sidebar-primary: 139 92 246;
-  --sidebar-accent: 30 41 59;
-  --sidebar-ring: 167 139 250;
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --background: 12 14 20;
+  --foreground: 214 221 233;
+  --card: 17 21 30;
+  --card-foreground: 214 221 233;
+  --popover: 17 21 30;
+  --popover-foreground: 214 221 233;
+  --primary: 36 68% 52%;
+  --primary-foreground: 12 14 20;
+  --secondary: 215 18% 16%;
+  --secondary-foreground: 214 221 233;
+  --muted: 215 16% 13%;
+  --muted-foreground: 214 16% 62%;
+  --accent: 215 18% 16%;
+  --accent-foreground: 214 221 233;
+  --destructive: 0 66% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 38 44 58;
+  --input: 215 18% 13%;
+  --ring: 36 68% 62%;
+  --cyan: 195 72% 62%;
+  --cyan-foreground: 12 14 20;
+  --sidebar: 14 17 24;
+  --sidebar-foreground: 214 16% 72%;
+  --sidebar-primary: 36 68% 52%;
+  --sidebar-accent: 215 18% 20%;
+  --sidebar-ring: 36 68% 62%;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
 * { box-sizing: border-box; }
-html { min-height: 100%; background: #0b1120; }
-body { min-height: 100vh; margin: 0; background: radial-gradient(circle at 15% -10%, rgba(124, 58, 237, 0.18), transparent 34%), radial-gradient(circle at 100% 0%, rgba(34, 211, 238, 0.08), transparent 30%), #0b1120; color: hsl(var(--foreground)); }
-body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.22; background-image: linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px); background-size: 56px 56px; mask-image: linear-gradient(to bottom, black, transparent 75%); }
-::selection { background: rgba(139, 92, 246, 0.4); color: #fff; }
+html { min-height: 100%; background: hsl(var(--background)); }
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(200, 150, 78, 0.14), transparent 62%),
+    radial-gradient(760px 460px at 100% 4%, rgba(96, 165, 250, 0.07), transparent 60%),
+    hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* fine print texture */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* hairline rule used as an ornamental divider */
+.rule {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(200, 150, 78, 0.55), transparent);
+}
+.rule--faint { background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.16), transparent); }
+
+::selection { background: rgba(200, 150, 78, 0.32); color: #fff; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; border: 2px solid #0b1120; }
-::-webkit-scrollbar-thumb:hover { background: #475569; }
+::-webkit-scrollbar-thumb { background: #2a3344; border-radius: 999px; border: 2px solid hsl(var(--background)); }
+::-webkit-scrollbar-thumb:hover { background: #3a465c; }
+
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 2px solid rgba(167, 139, 250, 0.85); outline-offset: 2px; }
-@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-.animate-fade-up { animation: fade-up 0.45s ease-out both; }
+img { max-width: 100%; }
+:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+
+/* mono numerals / identifiers */
+.tabular { font-variant-numeric: tabular-nums; }
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(22px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+@keyframes sweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.animate-fade-up { animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-rise { animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-pulse-dot { animation: pulse-dot 2.6s ease-in-out infinite; }
+.animate-spin-slow { animation: spin-slow 14s linear infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

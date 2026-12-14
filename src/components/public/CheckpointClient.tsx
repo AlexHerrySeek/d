@@ -6,10 +6,9 @@ import { useRouter } from "next/navigation";
 import { Check, CheckCircle2, Clock3, Loader2, LockKeyhole, ShieldCheck, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { EmptyState } from "@/components/layout/EmptyState";
+import { SiteHeader } from "@/components/public/SiteHeader";
 import { formatExpiryCountdown } from "@/lib/format";
-import { BrandMark } from "@/components/public/BrandMark";
+import { formatDateTime } from "@/lib/utils";
 
 type Step = { id: string; name: string; description: string | null; position: number; required: boolean; type: string; config: Record<string, unknown> | null };
 
@@ -28,6 +27,7 @@ export function CheckpointClient({ sessionId, deviceId, steps, status, expiresAt
 
   const step = steps[current];
   const expired = new Date(expiresAt).getTime() <= Date.now();
+  const remaining = formatExpiryCountdown(new Date(countdown).toISOString());
 
   async function complete() {
     if (!step) return;
@@ -50,66 +50,165 @@ export function CheckpointClient({ sessionId, deviceId, steps, status, expiresAt
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-48 left-1/2 h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-violet-600/15 blur-[140px]" />
-        <div className="absolute bottom-0 right-0 h-[360px] w-[520px] rounded-full bg-cyan-500/8 blur-[140px]" />
-      </div>
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-8 flex items-center justify-between">
-          <BrandMark />
-          <Badge variant="outline" className="gap-2"><LockKeyhole className="h-3.5 w-3.5" /> Session {sessionId.slice(0, 12)}…</Badge>
+    <div className="relative min-h-screen">
+      <SiteHeader />
+      <main className="mx-auto max-w-5xl px-4 pb-24 pt-12 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.3em] text-primary">Checkpoint session</p>
+            <h1 className="font-display text-3xl leading-tight tracking-[-0.01em] sm:text-4xl">
+              {completed ? "Verification complete" : expired ? "Session expired" : "Verification required"}
+            </h1>
+          </div>
+          <div className="flex items-center gap-2">
+            {!completed && !expired ? (
+              <Badge variant="warning" className="gap-2 font-mono uppercase tracking-[0.16em]">
+                <Clock3 className="h-3 w-3" /> {remaining}
+              </Badge>
+            ) : null}
+            <span className="rounded-lg border border-border/70 px-2.5 py-1.5 font-mono text-[10px] tracking-[0.12em] text-muted-foreground" title="Checkpoint session id">
+              {sessionId}
+            </span>
+          </div>
         </div>
+
         {completed ? (
-          <Card className="border-emerald-400/25 bg-emerald-400/5 p-8 shadow-glass">
-            <CardContent className="flex flex-col items-center text-center">
-              <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300"><CheckCircle2 className="h-8 w-8" /></div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">Checkpoint verified</p>
-              <h1 className="mt-2 text-2xl font-semibold">Your key is ready</h1>
-              <p className="mt-2 max-w-md text-sm text-muted-foreground">The server recorded the checkpoint completion and issued or activated the key for this device. You can review the key details now.</p>
-              <Button asChild><Link href={`/key?deviceId=${encodeURIComponent(deviceId)}`}>View key</Link></Button>
-            </CardContent>
-          </Card>
+          <section className="rounded-3xl border border-emerald-400/25 bg-emerald-400/[0.06] p-8 text-center sm:p-12">
+            <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/10 text-emerald-300">
+              <CheckCircle2 className="h-7 w-7" />
+            </div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-emerald-300">Server-side confirmation</p>
+            <h2 className="mt-3 font-display text-2xl tracking-tight">Your key is ready</h2>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
+              The server recorded the checkpoint completion and issued or activated the key for this device. The
+              session can no longer be replayed.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Button asChild>
+                <Link href={`/key?deviceId=${encodeURIComponent(deviceId)}`}>View key</Link>
+              </Button>
+              <Button variant="outline" asChild>
+                <Link href="/getkey">Start another request</Link>
+              </Button>
+            </div>
+          </section>
         ) : expired ? (
-          <Card className="border-red-500/25 bg-red-500/5 p-8"><CardContent><EmptyState icon={Clock3} title="Session expired" description="This checkpoint session is no longer valid. Return to GetKey and start again." action={<Button asChild><Link href="/getkey">Start again</Link></Button>} /></CardContent></Card>
+          <section className="rounded-3xl border border-red-500/25 bg-red-500/[0.06] p-8">
+            <h2 className="font-display text-2xl tracking-tight">This session has expired</h2>
+            <p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground">
+              Checkpoint sessions are short-lived. Return to GetKey and open a new session; nothing was issued for
+              this attempt.
+            </p>
+            <Button className="mt-6" asChild>
+              <Link href="/getkey">Start again</Link>
+            </Button>
+          </section>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-[1fr_0.7fr]">
-            <Card className="p-6 shadow-glass sm:p-8">
-              <div className="flex items-center justify-between gap-3">
-                <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">Checkpoint session</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Verification required</h1></div>
-                <Badge variant="warning"><Clock3 className="mr-1 h-3 w-3" /> {formatExpiryCountdown(new Date(countdown).toISOString())}</Badge>
-              </div>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">Complete the step below. The server validates the session, device binding and expiration before issuing a key.</p>
-              <div className="mt-8">
-                {steps.length > 1 ? <div className="mb-8 flex items-center gap-2">{steps.map((item, index) => <div key={item.id} className={`h-1.5 flex-1 rounded-full ${index <= current ? "bg-primary" : "bg-muted"}`} />)}</div> : null}
-                <div className="rounded-2xl border bg-background/50 p-5">
-                  <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><ShieldCheck className="h-4 w-4" /></span><div><p className="text-[11px] uppercase tracking-wider text-muted-foreground">Step {current + 1} of {steps.length}</p><h2 className="text-lg font-semibold">{step?.name}</h2></div></div>
-                  {step?.description ? <p className="mt-4 text-sm leading-6 text-muted-foreground">{step.description}</p> : <p className="mt-4 text-sm leading-6 text-muted-foreground">Confirm that this device is yours and that you understand the access being granted.</p>}
-                  {step?.type === "wait" ? <div className="mt-5 rounded-lg border border-amber-400/20 bg-amber-400/6 p-3 text-xs text-amber-200"><Clock3 className="mr-1 inline h-3.5 w-3.5" />This checkpoint includes a timed wait. The server session expiry remains authoritative.</div> : null}
-                  {error ? <div className="mt-5 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/8 p-3 text-xs text-red-200"><TriangleAlert className="mt-0.5 h-3.5 w-3.5" />{error}</div> : null}
-                  <div className="mt-6 flex items-center gap-2">
-                    {current > 0 ? <Button variant="outline" onClick={() => setCurrent((value) => Math.max(0, value - 1))}>Back</Button> : null}
-                    <Button onClick={current === steps.length - 1 ? complete : () => setCurrent((value) => Math.min(steps.length - 1, value + 1))} disabled={completing || expired}>
-                      {completing ? <Loader2 className="h-4 w-4 animate-spin" /> : current === steps.length - 1 ? <Check className="h-4 w-4" /> : null}
-                      {completing ? "Completing securely…" : current === steps.length - 1 ? "Complete and issue key" : "Continue"}
-                    </Button>
+          <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+            <section className="rounded-3xl border border-border/80 bg-card/60 p-5 shadow-panel backdrop-blur sm:p-8">
+              <div className="mb-8">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary">
+                    <ShieldCheck className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+                      Step {current + 1} of {steps.length}
+                    </p>
+                    <h2 className="mt-1 font-display text-2xl tracking-tight">{step?.name}</h2>
                   </div>
+                  {step?.required ? (
+                    <span className="ml-auto rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-primary">
+                      required
+                    </span>
+                  ) : null}
                 </div>
+                <p className="mt-5 max-w-xl text-sm leading-6 text-muted-foreground">
+                  {step?.description ?? "Confirm that this device is yours and that you understand the access being granted."}
+                </p>
               </div>
-            </Card>
-            <Card className="p-6">
-              <h2 className="text-sm font-semibold">Server-side guarantees</h2>
-              <ul className="mt-4 space-y-3 text-xs leading-5 text-muted-foreground">
-                <li className="flex gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />Session and device binding are checked on every completion.</li>
-                <li className="flex gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />Expired or already-completed sessions cannot be replayed.</li>
-                <li className="flex gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />Progress state is never trusted from the client.</li>
-                <li className="flex gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />Completion records are written before key issuance.</li>
-              </ul>
-              <p className="mt-5 text-[11px] text-muted-foreground">Session expires in {formatExpiryCountdown(new Date(countdown).toISOString())}</p>
-            </Card>
+
+              {steps.length > 1 ? (
+                <ol className="mb-8 flex items-center gap-2">
+                  {steps.map((item, index) => (
+                    <li key={item.id} className="flex flex-1 items-center gap-2">
+                      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] ${index < current ? "border-primary/40 bg-primary/12 text-primary" : index === current ? "border-primary/60 text-primary" : "border-border text-muted-foreground"}`}>
+                        {index < current ? "✓" : index + 1}
+                      </span>
+                      <span className={`hidden truncate text-[11px] sm:block ${index <= current ? "text-foreground" : "text-muted-foreground"}`}>{item.name}</span>
+                      {index < steps.length - 1 ? <span className={`h-px flex-1 ${index < current ? "bg-primary/40" : "bg-border"}`} /> : null}
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+
+              {step?.type === "wait" ? (
+                <p className="mb-6 flex items-start gap-2 rounded-lg border border-amber-400/25 bg-amber-400/6 p-3 text-xs leading-5 text-amber-200">
+                  <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  This checkpoint includes a timed wait. The server-side session expiry remains authoritative.
+                </p>
+              ) : null}
+
+              {error ? (
+                <p className="mb-6 flex items-start gap-2 rounded-lg border border-red-500/25 bg-red-500/8 p-3 text-xs leading-5 text-red-200">
+                  <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  {error}
+                </p>
+              ) : null}
+
+              <div className="flex flex-wrap items-center gap-2">
+                {current > 0 ? <Button variant="outline" onClick={() => setCurrent((value) => Math.max(0, value - 1))}>Back</Button> : null}
+                <Button onClick={current === steps.length - 1 ? complete : () => setCurrent((value) => Math.min(steps.length - 1, value + 1))} disabled={completing || expired}>
+                  {completing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                  {completing ? "Completing securely…" : current === steps.length - 1 ? "Complete and issue key" : "Continue"}
+                </Button>
+              </div>
+            </section>
+
+            <aside className="space-y-5">
+              <div className="rounded-3xl border border-border/80 bg-card/55 p-5 backdrop-blur sm:p-6">
+                <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-muted-foreground">Server-side guarantees</p>
+                <ul className="mt-4 space-y-3.5">
+                  {[
+                    "Session token and device binding are re-checked on every completion.",
+                    "Expired or already-completed sessions cannot be replayed.",
+                    "Progress state is never trusted from the client.",
+                    "Completion rows are written before the key is issued.",
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2.5 text-xs leading-5 text-muted-foreground">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-3xl border border-border/80 bg-card/55 p-5 backdrop-blur sm:p-6">
+                <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-muted-foreground">Session</p>
+                <dl className="mt-4 divide-y divide-border/60">
+                  {[
+                    ["Device", deviceId],
+                    ["Session", sessionId],
+                    ["Issued", expiresAt ? formatDateTime(expiresAt) : "—"],
+                    ["Status", completed ? "completed" : expired ? "expired" : "pending"],
+                  ].map(([label, value]) => (
+                    <div key={label} className="flex items-center justify-between gap-4 py-2.5">
+                      <dt className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">{label}</dt>
+                      <dd className={`truncate text-right font-mono text-[11px] ${label === "Device" || label === "Session" ? "" : "text-muted-foreground"}`} title={String(value)}>
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              <p className="flex items-start gap-2 px-1 text-[10px] leading-5 text-muted-foreground">
+                <LockKeyhole className="mt-0.5 h-3 w-3 shrink-0" />
+                Completing this page issues a key only if the server still considers the session valid for this
+                device.
+              </p>
+            </aside>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }

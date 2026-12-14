@@ -54,14 +54,25 @@ const config: Config = {
           DEFAULT: "hsl(var(--cyan))",
           foreground: "hsl(var(--cyan-foreground))",
         },
+        brass: {
+          DEFAULT: "hsl(var(--primary))",
+          soft: "hsl(var(--primary) / 0.14)",
+          faint: "hsl(var(--primary) / 0.06)",
+        },
+        steel: {
+          DEFAULT: "hsl(var(--muted-foreground))",
+          light: "hsl(var(--foreground))",
+        },
       },
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+        display: ["var(--font-display)", "Georgia", "serif"],
       },
       boxShadow: {
-        glass: "0 24px 80px -32px rgba(124, 58, 237, 0.55)",
-        panel: "0 24px 60px -40px rgba(0, 0, 0, 0.9)",
+        glass: "0 30px 90px -40px rgba(200, 150, 78, 0.28)",
+        panel: "0 30px 70px -50px rgba(0, 0, 0, 0.95)",
+        hairline: "0 1px 0 0 rgba(255, 255, 255, 0.04) inset",
       },
       keyframes: {
         "fade-up": {
@@ -72,10 +83,20 @@ const config: Config = {
           "0%, 100%": { opacity: "0.55" },
           "50%": { opacity: "1" },
         },
+        "rise": {
+          "0%": { opacity: "0", transform: "translateY(22px) scale(0.99)" },
+          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
+        "pulse-dot": {
+          "0%, 100%": { opacity: "1", transform: "scale(1)" },
+          "50%": { opacity: "0.45", transform: "scale(0.82)" },
+        },
       },
       animation: {
-        "fade-up": "fade-up 0.5s ease-out both",
+        "fade-up": "fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "rise": "rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both",
         "pulse-soft": "pulse-soft 2.4s ease-in-out infinite",
+        "pulse-dot": "pulse-dot 2.6s ease-in-out infinite",
       },
     },
   },

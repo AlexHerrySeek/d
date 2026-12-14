@@ -30,12 +30,19 @@ let registration = try await zume.register(deviceId: deviceId, hwid: hwid)
 
 let session = try await zume.createCheckpointSession(deviceId: deviceId)
 for step in session.steps {
+    // step.id, step.position, step.name, step.required, step.type
     // Present the application-specific verification UI for this step.
     // Completion is decided by the server; the client never self-certifies.
 }
 
 let key = try await zume.completeCheckpoints(sessionId: session.sessionId, deviceId: deviceId)
 // Store `key.key` in the Keychain. Never log it.
+```
+
+`completeCheckpoints` returns the plaintext key once. The completion endpoint
+confirms the checkpoint; the SDK then reads the active key from `/api/key/status`
+(plaintext is returned only while the key is active) and throws `ZumeError` with
+code `MISSING_KEY` when nothing is available.
 ```
 
 `createCheckpointSession` throws `KeyAlreadyIssued` when the device already has
@@ -48,7 +55,7 @@ a valid key; the associated key metadata is available on the error.
 | `register` | Register or re-verify a device. |
 | `createCheckpointSession` | Start a checkpoint session. |
 | `completeCheckpoints` | Complete all required steps and activate the key. |
-| `keyStatus` | Read status, expiry and masked hint. |
+| `keyStatus` | Read status, expiry and hint; `key` carries the plaintext while active. |
 | `activateKey` | Activate a key delivered out of band. |
 | `refreshKey` | Extend an active key (requires the current key). |
 | `revokeKey` | Revoke the key. |
@@ -56,6 +63,17 @@ a valid key; the associated key metadata is available on the error.
 | `keyHistory` | Read recent lifecycle events. |
 | `resetDevice` | Revoke the bound key and rotate the device token. |
 | `logout` | Clear the token store. |
+
+## Build and test
+
+Requires Xcode 15.3 or newer (Swift 5.9 toolchain). From `sdks/ios`:
+
+```bash
+swift test
+swift build -c release
+```
+
+The same tests run in `.github/workflows/sdk-build.yml` on macOS runners.
 
 ## HWID guidance
 

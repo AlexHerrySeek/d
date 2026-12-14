@@ -14,7 +14,7 @@ export default async function AdminOverviewPage() {
     <div>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">Operations overview</p>
+          <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.28em] text-primary">Operations overview</p>
           <h1 className="text-2xl font-semibold tracking-tight">System health</h1>
           <p className="mt-1 text-sm text-muted-foreground">Live licensing, device and checkpoint activity across the platform.</p>
         </div>

@@ -28,9 +28,9 @@ type Analytics = {
 export function OverviewCharts({ data }: { data: Analytics }) {
   const labels = data.series.map((row) => row.date.slice(5));
   const multiSeries = [
-    { key: "keyGenerated", label: "Keys generated", color: "#a78bfa" },
-    { key: "keyActivated", label: "Keys activated", color: "#22d3ee" },
-    { key: "deviceRegistered", label: "Devices registered", color: "#38bdf8" },
+    { key: "keyGenerated", label: "Keys generated", color: "#c8963e" },
+    { key: "keyActivated", label: "Keys activated", color: "#7dd3fc" },
+    { key: "deviceRegistered", label: "Devices registered", color: "#93c5fd" },
   ] as const;
   const chartData = data.series.map((row) => ({
     date: row.date.slice(5),
@@ -55,9 +55,9 @@ export function OverviewCharts({ data }: { data: Analytics }) {
               <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} />
               <YAxis tickLine={false} axisLine={false} allowDecimals={false} />
               <Tooltip />
-              <Area type="monotone" dataKey="keyGenerated" name="Generated" stroke="#a78bfa" fill="url(#grad-keyGenerated)" strokeWidth={2} />
-              <Area type="monotone" dataKey="keyActivated" name="Activated" stroke="#22d3ee" fill="url(#grad-keyActivated)" strokeWidth={2} />
-              <Area type="monotone" dataKey="deviceRegistered" name="Device registered" stroke="#38bdf8" fill="url(#grad-deviceRegistered)" strokeWidth={2} />
+              <Area type="monotone" dataKey="keyGenerated" name="Generated" stroke="#c8963e" fill="url(#grad-keyGenerated)" strokeWidth={2} />
+              <Area type="monotone" dataKey="keyActivated" name="Activated" stroke="#7dd3fc" fill="url(#grad-keyActivated)" strokeWidth={2} />
+              <Area type="monotone" dataKey="deviceRegistered" name="Device registered" stroke="#93c5fd" fill="url(#grad-deviceRegistered)" strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
         </CardContent>
@@ -87,7 +87,7 @@ export function OverviewCharts({ data }: { data: Analytics }) {
               <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} />
               <YAxis tickLine={false} axisLine={false} allowDecimals={false} />
               <Tooltip />
-              <Area type="monotone" dataKey="requests" name="Requests" stroke="#22d3ee" fill="url(#grad-api)" strokeWidth={2} />
+              <Area type="monotone" dataKey="requests" name="Requests" stroke="#7dd3fc" fill="url(#grad-api)" strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
         </CardContent>
@@ -98,7 +98,7 @@ export function OverviewCharts({ data }: { data: Analytics }) {
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie data={[
-                { name: "Active", value: Math.max(1, data.totals.keyActivated ?? 0), color: "#22d3ee" },
+                { name: "Active", value: Math.max(1, data.totals.keyActivated ?? 0), color: "#7dd3fc" },
                 { name: "Generated", value: Math.max(1, (data.totals.keyGenerated ?? 0) - (data.totals.keyActivated ?? 0)), color: "#8b5cf6" },
               ]} dataKey="value" nameKey="name" innerRadius={58} outerRadius={86} paddingAngle={4}>
                 <Cell fill="#22d3ee" />
@@ -125,7 +125,7 @@ export function APIUsageChart({ data }: { data: Array<{ date: string; requests: 
             <XAxis dataKey="date" tickLine={false} axisLine={false} />
             <YAxis tickLine={false} axisLine={false} />
             <Tooltip />
-            <Line type="monotone" dataKey="requests" name="Requests" stroke="#a78bfa" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="requests" name="Requests" stroke="#c8963e" strokeWidth={2} dot={false} />
           </LineChart>
         </ResponsiveContainer>
       </CardContent>

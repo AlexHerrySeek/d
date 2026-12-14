@@ -41,6 +41,7 @@ val registration = zume.register(deviceId, hwid)
 
 val session = zume.createCheckpointSession(deviceId)
 for (step in session.steps) {
+    // step.id, step.position, step.name, step.required, step.type
     // Run the application-specific verification for this step.
     // The server decides whether the step is complete; the client only
     // reports progress through the application UI.
@@ -49,8 +50,11 @@ for (step in session.steps) {
 val key = zume.completeCheckpoints(session.sessionId, deviceId)
 ```
 
-`completeCheckpoints` returns the plaintext key once. Store it in the platform
-secure storage and never log it.
+`completeCheckpoints` returns the plaintext key once. The completion endpoint
+confirms the checkpoint and key status; the SDK then reads the active key from
+`/api/key/status` (which only returns plaintext while the key is active) and
+throws `ZumeException` with code `MISSING_KEY` if none is returned. Store the
+key in the platform secure storage and never log it.
 
 ## Operations
 
@@ -59,7 +63,7 @@ secure storage and never log it.
 | `register` | Register or re-verify a device. |
 | `createCheckpointSession` | Start a checkpoint session. |
 | `completeCheckpoints` | Complete all required steps and activate the key. |
-| `getKeyStatus` | Read status, expiry and masked hint. |
+| `getKeyStatus` | Read status, expiry and masked hint; `key` carries the plaintext while active. |
 | `activateKey` | Activate a key that was delivered out of band. |
 | `refreshKey` | Extend an active key (requires the current key). |
 | `revokeKey` | Revoke the key. |
@@ -67,6 +71,18 @@ secure storage and never log it.
 | `getHistory` | Read recent lifecycle events. |
 | `resetDevice` | Revoke the bound key and rotate the device token. |
 | `logout` | Clear the in-memory token. |
+
+## Build and test
+
+Requires JDK 17 and an Android SDK with `compileSdk 35` installed. From
+`sdks/android`:
+
+```bash
+gradle test build
+```
+
+The same commands run in `.github/workflows/sdk-build.yml` whenever files under
+`sdks/**` change.
 
 ## HWID guidance
 

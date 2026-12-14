@@ -16,14 +16,27 @@ data class RegistrationResult(
     val registeredAt: String?,
 )
 
-/** A single checkpoint step returned by the server. */
+/**
+ * A single checkpoint step returned by the server.
+ *
+ * The REST contract names these `position` and `name`; [order] and [title] are
+ * kept as aliases so existing call sites keep compiling.
+ */
 data class CheckpointStep(
     val id: String,
-    val order: Int,
-    val title: String,
+    val position: Int,
+    val name: String,
     val description: String,
     val required: Boolean,
-)
+    val type: String = "confirm",
+    val config: Map<String, Any?>? = null,
+) {
+    /** Alias for [position] — prefer [position]. */
+    val order: Int get() = position
+
+    /** Alias for [name] — prefer [name]. */
+    val title: String get() = name
+}
 
 /** Checkpoint session returned by `/api/checkpoint/create`. */
 data class CheckpointSession(
@@ -46,12 +59,16 @@ data class CheckpointStatus(
 data class KeyStatus(
     val id: String,
     val status: String,
-    val maskedKey: String?,
+    val keyHint: String?,
     val createdAt: String?,
     val activatedAt: String?,
     val expiresAt: String?,
     val remainingMs: Long?,
-)
+    val key: String? = null,
+) {
+    /** Alias for [keyHint] — prefer [keyHint]. */
+    val maskedKey: String? get() = keyHint
+}
 
 /** One entry in `/api/key/history`. */
 data class KeyHistoryEntry(

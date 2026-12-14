@@ -68,10 +68,12 @@ class ZumeClient(
             val map = item as? Map<*, *> ?: return@mapNotNull null
             CheckpointStep(
                 id = map["id"] as? String ?: "",
-                order = (map["order"] as? Number)?.toInt() ?: 0,
-                title = map["title"] as? String ?: "",
+                position = (map["position"] as? Number)?.toInt() ?: 0,
+                name = (map["name"] as? String) ?: (map["title"] as? String) ?: "",
                 description = map["description"] as? String ?: "",
-                required = map["required"] != false,
+                required = (map["required"] as? Boolean) ?: true,
+                type = (map["type"] as? String) ?: "confirm",
+                config = (map["config"] as? Map<*, *>)?.entries?.associate { it.key.toString() to it.value },
             )
         }.orEmpty()
         return CheckpointSession(
@@ -96,13 +98,26 @@ class ZumeClient(
         }
         val json = parseObject(transport.request("POST", "/api/checkpoint/complete", body = payload))
         val key = json["key"] as? String
+        if (key != null) {
+            return KeyResult(
+                key = key,
+                keyId = json["keyId"] as? String,
+                status = (json["keyStatus"] as? String) ?: (json["status"] as? String) ?: "active",
+                expiresAt = json["expiresAt"] as? String,
+                remainingMs = (json["remainingMs"] as? Number)?.toLong(),
+            )
+        }
+        // The completion endpoint confirms the checkpoint but returns no
+        // plaintext; the active key is read back from the status endpoint.
+        val status = getKeyStatus(deviceId)
+        val material = status.key
             ?: throw ZumeException(500, "MISSING_KEY", "The server completed checkpoints without a key.")
         return KeyResult(
-            key = key,
-            keyId = json["keyId"] as? String,
-            status = (json["keyStatus"] as? String) ?: (json["status"] as? String) ?: "active",
-            expiresAt = json["expiresAt"] as? String,
-            remainingMs = (json["remainingMs"] as? Number)?.toLong(),
+            key = material,
+            keyId = status.id.ifEmpty { json["keyId"] as? String ?: "" },
+            status = status.status,
+            expiresAt = status.expiresAt,
+            remainingMs = status.remainingMs,
         )
     }
 
@@ -112,11 +127,12 @@ class ZumeClient(
         return KeyStatus(
             id = json["keyId"] as? String ?: "",
             status = json["status"] as? String ?: "pending",
-            maskedKey = json["keyHint"] as? String,
+            keyHint = json["keyHint"] as? String,
             createdAt = null,
             activatedAt = json["activatedAt"] as? String,
             expiresAt = json["expiresAt"] as? String,
             remainingMs = (json["remainingMs"] as? Number)?.toLong(),
+            key = json["key"] as? String,
         )
     }
 

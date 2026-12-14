@@ -25,7 +25,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div data-theme="dark" className="min-h-screen">
       <AdminShell user={{ email: identity.user.email ?? "admin@zume.local", full_name: profile?.full_name ?? null, avatar_url: profile?.avatar_url ?? null }}>
-        <div className="mb-4 hidden rounded-xl border bg-cyan-500/5 px-4 py-2 text-xs text-cyan-300 lg:flex">
+        <div className="mb-4 hidden rounded-xl border border-primary/20 bg-primary/6 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-primary lg:flex">
           Role: <span className="ml-1 font-semibold capitalize">{role}</span>
           <span className="ml-2 text-muted-foreground">· Changes are audit-logged.</span>
         </div>

@@ -72,10 +72,12 @@ public final class ZumeClient {
         let steps = (json["steps"] as? [[String: AnyHashable]] ?? []).map { raw in
             CheckpointStep(
                 id: raw["id"] as? String ?? "",
-                order: raw["order"] as? Int ?? 0,
-                title: raw["title"] as? String ?? "",
+                position: raw["position"] as? Int ?? (raw["order"] as? Int ?? 0),
+                name: (raw["name"] as? String) ?? (raw["title"] as? String) ?? "",
                 description: raw["description"] as? String ?? "",
-                required: raw["required"] as? Bool ?? true
+                required: raw["required"] as? Bool ?? true,
+                type: raw["type"] as? String ?? "confirm",
+                config: raw["config"] as? [String: AnyHashable]
             )
         }
         return CheckpointSession(
@@ -92,15 +94,27 @@ public final class ZumeClient {
         if let clientNonce { payload["clientNonce"] = clientNonce }
         let response = try await transport.request(method: "POST", path: "/api/checkpoint/complete", body: payload)
         let json = try Self.object(from: response)
-        guard let key = json["key"] as? String else {
+        if let key = json["key"] as? String {
+            return KeyResult(
+                key: key,
+                keyId: json["keyId"] as? String,
+                status: (json["keyStatus"] as? String) ?? "active",
+                expiresAt: json["expiresAt"] as? String,
+                remainingMs: json["remainingMs"] as? Int
+            )
+        }
+        // Completion confirms the checkpoint but returns no plaintext; the
+        // active key is read back from the status endpoint.
+        let status = try await keyStatus(deviceId: deviceId)
+        guard let material = status.key else {
             throw ZumeError(statusCode: 500, code: "MISSING_KEY", message: "The server completed checkpoints without a key.")
         }
         return KeyResult(
-            key: key,
-            keyId: json["keyId"] as? String,
-            status: (json["keyStatus"] as? String) ?? "active",
-            expiresAt: json["expiresAt"] as? String,
-            remainingMs: json["remainingMs"] as? Int
+            key: material,
+            keyId: status.keyId.isEmpty ? json["keyId"] : status.keyId,
+            status: status.status,
+            expiresAt: status.expiresAt,
+            remainingMs: status.remainingMs
         )
     }
 
@@ -118,7 +132,8 @@ public final class ZumeClient {
             keyHint: json["keyHint"] as? String,
             activatedAt: json["activatedAt"] as? String,
             expiresAt: json["expiresAt"] as? String,
-            remainingMs: json["remainingMs"] as? Int
+            remainingMs: json["remainingMs"] as? Int,
+            key: json["key"] as? String
         )
     }
 
