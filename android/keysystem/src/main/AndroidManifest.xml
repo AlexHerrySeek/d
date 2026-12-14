@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The library performs no background work and requests no permissions.
+         HWID derivation uses Settings.Secure.ANDROID_ID, which requires no
+         permission. Network access is declared by the host application. -->
+</manifest>

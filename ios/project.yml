@@ -1,0 +1,38 @@
+# XcodeGen description used to produce KeySystem.xcodeproj for XCFramework
+# packaging. Swift Package Manager remains the primary distribution path;
+# `Package.swift` needs no generated project.
+name: KeySystem
+options:
+  bundleIdPrefix: com.keysystem
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    ENABLE_MODULE_VERIFIABILITY: YES
+
+targets:
+  KeySystem:
+    type: framework
+    platform: iOS
+    sources:
+      - path: Sources/KeySystem
+      - path: Sources/KeySystemCrypto
+      - path: Sources/KeySystemStorage
+      - path: Sources/KeySystemNetwork
+    dependencies: []
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keysystem.KeySystem
+        DEFINES_MODULE: YES
+
+  KeySystemTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/KeySystemCryptoTests
+    dependencies:
+      - target: KeySystem

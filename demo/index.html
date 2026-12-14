@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HWID Key Authentication — Browser Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◈</span>
+      <div>
+        <h1>HWID Key Authentication</h1>
+        <p class="subtitle">Browser demo of the <code>getKey</code> flow</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge badge-demo">Interactive demo</span>
+      <span class="badge">No real credentials</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel" aria-labelledby="device-heading">
+      <h2 id="device-heading">1 · Device identity</h2>
+      <p class="muted">
+        The native SDKs derive a stable HWID from platform APIs and store the
+        private key in Android Keystore / iOS Keychain. A browser cannot access
+        either, so this demo keeps a random HWID and a P-256 key in IndexedDB.
+        The wire protocol and signing rules are identical.
+      </p>
+      <dl class="facts">
+        <div><dt>Device ID</dt><dd id="fact-device-id" class="mono">—</dd></div>
+        <div><dt>HWID</dt><dd id="fact-hwid" class="mono">—</dd></div>
+        <div><dt>Token</dt><dd id="fact-token" class="mono">not issued</dd></div>
+      </dl>
+      <div class="row">
+        <button id="btn-initialize" class="primary" type="button">Initialize device</button>
+        <button id="btn-reset" class="ghost" type="button">Reset demo state</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="key-heading">
+      <h2 id="key-heading">2 · Key generation (<code>getKey</code>)</h2>
+      <p class="muted">
+        The server generates the key with a cryptographically secure random
+        source, binds it 1:1 to this HWID, and returns the plaintext exactly once.
+        Only an HMAC-SHA-256 digest is stored server-side.
+      </p>
+      <div class="form-grid">
+        <label>Lifetime (hours)
+          <select id="select-ttl">
+            <option value="1">1 hour</option>
+            <option value="24" selected>24 hours (default)</option>
+            <option value="168">7 days</option>
+          </select>
+        </label>
+        <label class="checkbox">
+          <input id="check-activate" type="checkbox" checked />
+          Activate immediately
+        </label>
+        <label class="checkbox">
+          <input id="check-replace" type="checkbox" checked />
+          Replace existing active key
+        </label>
+      </div>
+      <div class="row">
+        <button id="btn-generate" class="primary" type="button" disabled>Generate key</button>
+        <button id="btn-activate" type="button" disabled>Activate pending key</button>
+      </div>
+      <div id="key-box" class="key-box" hidden>
+        <span class="key-label">New key — shown once</span>
+        <code id="key-value" class="mono"></code>
+        <button id="btn-copy" class="ghost small" type="button">Copy</button>
+      </div>
+      <p id="key-hint" class="hint">
+        The plaintext key is never stored or returned again. Regenerating a new
+        key revokes the previous one when “replace” is enabled.
+      </p>
+    </section>
+
+    <section class="panel" aria-labelledby="verify-heading">
+      <h2 id="verify-heading">3 · Verify, status, refresh, revoke</h2>
+      <p class="muted">
+        Verification is performed server-side: the server looks up the HMAC
+        digest, checks the device binding, and compares the expiry against its
+        own clock. The client's clock never decides validity.
+      </p>
+      <div class="form-grid">
+        <label>Key to verify
+          <input id="input-key" class="mono" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" />
+        </label>
+      </div>
+      <div class="row">
+        <button id="btn-verify" type="button">Verify key</button>
+        <button id="btn-valid" type="button">isKeyValid()</button>
+        <button id="btn-status" type="button">Get status</button>
+      </div>
+      <div class="row">
+        <button id="btn-refresh" type="button">Extend 24h</button>
+        <button id="btn-rotate" type="button">Rotate (new key)</button>
+        <button id="btn-revoke" type="button" class="danger">Revoke key</button>
+      </div>
+      <div id="verify-result" class="result" hidden></div>
+    </section>
+
+    <section class="panel panel-wide" aria-labelledby="clock-heading">
+      <h2 id="clock-heading">4 · Server-side expiry and clock tampering</h2>
+      <p class="muted">
+        Changing the device clock cannot extend a key: the server computes expiry
+        from its own clock. The controls below simulate both effects.
+      </p>
+      <div class="form-grid">
+        <label class="checkbox">
+          <input id="check-clock-shift" type="checkbox" />
+          Shift the client clock forward by 2 hours (display only)
+        </label>
+        <label class="checkbox">
+          <input id="check-clock-back" type="checkbox" />
+          Shift the client clock backward by 2 hours (display only)
+        </label>
+        <div class="row-inline">
+          <button id="btn-advance" type="button" class="ghost">Advance server clock by 1 hour</button>
+        </div>
+      </div>
+      <p class="hint">
+        The “advance server clock” button mutates only the demo server's clock.
+        Generate a one-hour key, then advance the clock by one hour: the key
+        becomes <code>expired</code> even though the device clock is unchanged.
+        The demo widens the request timestamp window to two hours so this
+        exercise stays possible; production uses 300 seconds.
+      </p>
+    </section>
+
+    <section class="panel panel-wide" aria-labelledby="log-heading">
+      <div class="panel-head">
+        <h2 id="log-heading">Request log</h2>
+        <button id="btn-clear-log" class="ghost small" type="button">Clear</button>
+      </div>
+      <ol id="log" class="log" aria-live="polite"></ol>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Demo data lives in memory only. This page is a behavioural preview of the
+      native SDKs; it is not a production credential store and does not contact
+      the reference server.
+    </p>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

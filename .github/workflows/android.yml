@@ -1,0 +1,39 @@
+name: Android library
+
+on:
+  push:
+    branches: [main, arena/724065a3-d]
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths:
+      - "android/**"
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v3
+      - name: Unit tests
+        working-directory: android
+        run: gradle --no-daemon :keysystem:testDebugUnitTest
+      - name: Assemble release AAR
+        working-directory: android
+        run: gradle --no-daemon :keysystem:assembleRelease
+      - name: Upload AAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: keysystem-android-aar
+          path: android/keysystem/build/outputs/aar/keysystem-release.aar
+          if-no-files-found: error
