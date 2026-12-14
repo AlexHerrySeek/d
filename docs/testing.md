@@ -22,7 +22,7 @@ tests/unit/
 
 tests/integration/
   api.test.ts
-  helpers.ts
+  services.test.ts
 ```
 
 ## Unit tests
@@ -44,15 +44,24 @@ Unit tests import pure modules and assert deterministic behaviour:
 Integration tests exercise route handlers with a mocked Supabase client. They
 verify:
 
-- success paths (registration, checkpoint creation, activation);
-- authentication failures (`401`, `403`) and audit-log writes;
-- state conflicts (`409`) such as HWID changes and device limits;
-- rate-limit responses (`429` with `Retry-After`);
-- admin authorization (`401`/`403`).
+- success paths (registration returns a device token and sets the `zume_device`
+  cookie; health reports the service version);
+- configuration failures (`503 CONFIG_ERROR` when the app id is missing);
+- rate-limit responses (`429` with `Retry-After` after the first allowed burst);
+- authentication failures (`401` for an unknown key, `403` when a key is bound to
+  a different device) and the audit-log writes that accompany them;
+- checkpoint behaviour (`alreadyHasKey` when a key is already active, and the
+  `deviceId` validation on `GET /api/key/history`).
 
-The helper in `tests/integration/helpers.ts` builds a `NextRequest`, stubs the
-Supabase client, and captures the response plus inserted audit rows. A test then
-asserts on the status code and the returned envelope.
+`services.test.ts` covers the bounded lookups used by the application resolver
+and the key lookup: an empty selection resolves to `null`, the most recent key
+wins, and a missing application raises `NOT_FOUND` instead of leaking an empty
+result.
+
+Route tests build the request with `NextRequest` and stub the service modules
+(`@/lib/services/*`, `@/lib/auth/device`, `@/lib/config`); the service tests stub
+`@/lib/supabase/admin` with a chainable in-memory client. Both styles assert on
+the HTTP status and the `{ error: { code } }` envelope.
 
 ## CI
 
