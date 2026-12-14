@@ -1,8 +1,11 @@
 package com.keysystem.storage
 
 import android.content.Context
+import com.keysystem.KeySystemException
+import android.security.keystore.ECGenParameterSpec
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import com.keysystem.crypto.RequestSigner
 import org.json.JSONObject
 import java.security.KeyPair
 import java.security.KeyStore
@@ -88,9 +91,8 @@ class AndroidKeystoreKeyStore(private val context: Context) {
         return ByteArray(32 - unsigned.size) + unsigned
     }
 
-    private fun base64Url(bytes: ByteArray): String {
+    private fun base64Url(bytes: ByteArray): String =
         Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
-    }
 
     private companion object {
         const val ANDROID_KEYSTORE = "AndroidKeyStore"

@@ -26,7 +26,7 @@ class KeyCodecTest {
         assertEquals("ABCDEFGHJKMNPQRS", KeyCodec.normalize("AB CD EF GH JK MN PQ RS", format))
         assertFailsWith<KeyFormatException> { KeyCodec.normalize("abcd-efgh-ijkl-mnop", format) }
         assertFailsWith<KeyFormatException> { KeyCodec.normalize("ABC", format) }
-        assertFailsWith<KeyFormatException> { KeyCodec.normalize("ABCDEFGHJKMNPQRA", format) }
+        assertFailsWith<KeyFormatException> { KeyCodec.normalize("ABCDEFGHJKMNPQUA", format) }
     }
 
     @Test

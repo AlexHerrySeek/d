@@ -1,5 +1,6 @@
 package com.keysystem.crypto
 
+import com.keysystem.KeySystemException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

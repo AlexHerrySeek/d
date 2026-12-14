@@ -1,7 +1,7 @@
 package com.keysystem.model
 
 import kotlinx.serialization.KSerializer
-import kotlinx.serialization.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

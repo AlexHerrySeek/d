@@ -1,5 +1,6 @@
 package com.keysystem.crypto
 
+import com.keysystem.KeySystemException
 import java.security.Signature
 
 /**
@@ -49,6 +50,7 @@ object RequestSigner {
     /** Convert a DER ECDSA signature (`SEQUENCE { INTEGER r, INTEGER s }`) to P-1363. */
     fun derToP1363(der: ByteArray): ByteArray {
         val sequence = DerReader(der)
+        sequence.readSequenceLength()
         val r = padLeft32(sequence.readInteger())
         val s = padLeft32(sequence.readInteger())
         return r + s
@@ -62,8 +64,14 @@ object RequestSigner {
         return ByteArray(32 - value.size) + value
     }
 
-    private class DerReader(private val bytes: ByteArray) {
+        private class DerReader(private val bytes: ByteArray) {
         private var offset = 0
+
+        /** Consume the `SEQUENCE` tag and its length header. */
+        fun readSequenceLength(): Int {
+            expect(0x30)
+            return readLength()
+        }
 
         fun readInteger(): ByteArray {
             expect(0x02)

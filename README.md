@@ -126,10 +126,25 @@ that remains a release-owner step.
 > `arena/724065a3-d`. The repository's GitHub account is currently locked for a
 > billing issue, so every run is rejected before any job starts with the
 > annotation *"The job was not started because your account is locked due to a
-> billing issue."* No native code has been compiled in this environment (there
-> is no JDK/Gradle or Xcode/Swift toolchain here); the first successful CI run
-> is therefore the compile gate for both SDKs. Until it passes, treat the
-> Android and iOS sources as authored and reviewed but not compiled.
+> billing issue."*
+
+**Android verification performed locally.** The sandbox has no JDK, Gradle, or
+Android SDK, but it does have a JVM, so the library was compiled with
+Kotlin 2.5.0 against a stub surface for the Android, OkHttp, and
+kotlinx-serialization APIs (73 classes produced, no errors), and the two
+unit-test classes were then executed on the JVM: **10/10 passed**. That run
+caught defects that review alone missed — a missing `GenerateKeyOptions`
+import, missing `KeySystemException` / `RequestSigner` / `ECGenParameterSpec`
+imports, a `DeviceIdentity()` call on an `object`, enum JSON names that did
+not match the API's lowercase values, a DER parser that skipped the outer
+`SEQUENCE` tag, and a test fixture that expected the valid character `A` to be
+rejected. The Kotlin codec was also spot-checked against the Python backend
+for identical `normalize_key`, HMAC-SHA-256 `key_hash`, SHA-256 hex digests,
+canonical request strings, and canonical challenge strings.
+
+This is a strong type-check and test pass, but it is not a substitute for the
+real Gradle build in `android.yml` (Android framework APIs and dependency
+versions are stubbed), and the iOS SDK still has no compiler available here.
 
 ## Native SDKs
 

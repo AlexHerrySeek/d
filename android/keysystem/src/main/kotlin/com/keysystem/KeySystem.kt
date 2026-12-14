@@ -32,10 +32,11 @@ import kotlinx.coroutines.withContext
 class KeySystem private constructor(
     private val api: ApiClient,
     private val identity: DeviceIdentity,
+    private val context: Context,
 ) {
 
     /** Stable, non-restricted identifier for this installation. */
-    suspend fun getHWID(): String = withContext(Dispatchers.IO) { identity.hardwareId() }
+    suspend fun getHWID(): String = withContext(Dispatchers.IO) { identity.hardwareId(context) }
 
     /** Generate a new key bound to this HWID. The plaintext key is returned once. */
     suspend fun generateKey(options: GenerateKeyOptions = GenerateKeyOptions()): GeneratedKey =
@@ -86,7 +87,7 @@ class KeySystem private constructor(
 
         /** Create the singleton SDK instance bound to [context]. */
         fun initialize(context: Context, config: Config): KeySystem {
-            val identity = DeviceIdentity()
+            val identity = DeviceIdentity
             val keystore = AndroidKeystoreKeyStore(context.applicationContext)
             val transport = OkHttpTransport()
             val client = ApiClient(
@@ -95,7 +96,7 @@ class KeySystem private constructor(
                 keystore = keystore,
                 hardwareId = { identity.hardwareId(context.applicationContext) },
             )
-            return KeySystem(client, identity)
+            return KeySystem(client, identity, context.applicationContext)
         }
     }
 }

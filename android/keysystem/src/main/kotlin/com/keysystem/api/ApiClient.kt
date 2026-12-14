@@ -3,6 +3,7 @@ package com.keysystem.api
 import com.keysystem.KeySystemException
 import com.keysystem.crypto.RequestSigner
 import com.keysystem.model.ActivateKeyOptions
+import com.keysystem.model.GenerateKeyOptions
 import com.keysystem.model.GeneratedKey
 import com.keysystem.model.KeyStatus
 import com.keysystem.model.RefreshOptions
