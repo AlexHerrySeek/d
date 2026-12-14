@@ -1,0 +1,9 @@
+{
+  "name": "hwid-key-system-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static browser demo for the HWID key system. No build dependencies; the Vercel build command packages these files as static output.",
+  "dependencies": {
+    "next": "15.1.6"
+  }
+}
