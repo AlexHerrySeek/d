@@ -1,0 +1,9 @@
+{
+  "name": "hwid-key-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HWID key authentication system: FastAPI backend, Android/iOS SDKs, and the static browser demo. The Next.js dependency below is declared only so Vercel's build preflight can resolve a framework version when it packages demo/ as static output.",
+  "dependencies": {
+    "next": "15.1.6"
+  }
+}
