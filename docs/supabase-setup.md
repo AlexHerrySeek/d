@@ -86,3 +86,43 @@ authentication and profile lookups.
 
 After changing a migration, run `supabase db push` against staging first, then
 production. Do not edit applied migrations; add a new timestamped file.
+
+## 9. Bootstrap the first administrator
+
+Administrator accounts are ordinary Supabase Auth users plus a row in
+`admin_roles` (and a matching `profiles` row). Until one exists, `/admin` redirects
+to `/login` and the console is unreachable.
+
+The supported path is the Auth **Admin API** (`supabase.auth.admin.users.create`)
+or the dashboard's **Authentication → Users → Add user**, because it hashes the
+password with GoTrue's own bcrypt settings and marks the address confirmed.
+
+If you need to do it with SQL instead, the password must be a bcrypt hash that
+GoTrue accepts (`$2a$`, `$2b$`, or `$2c$`), and the user must be confirmed:
+
+```sql
+-- hash example (Python): bcrypt.hashpw(password.encode(), bcrypt.gensalt(rounds=12))
+insert into auth.users (
+  id, email, encrypted_password, email_confirmed_at, is_anonymous,
+  raw_app_meta_data, raw_user_meta_data
+) values (
+  gen_random_uuid(), 'admin@example.com', '<bcrypt-hash>', now(), false,
+  '{"provider":"email","providers":["email"]}',
+  '{"full_name":"Administrator"}'
+);
+
+insert into profiles (id, email, full_name)
+select id, email, coalesce(raw_user_meta_data->>'full_name', '') from auth.users
+where email = 'admin@example.com';
+
+insert into admin_roles (user_id, role)
+select id, 'admin' from auth.users where email = 'admin@example.com';
+```
+
+Notes:
+
+- `confirmed_at` is derived from `email_confirmed_at`; do not insert it directly.
+- `role` accepts `owner`, `admin` or `moderator`. `requireAdminIdentity` accepts
+  `owner` and `admin`; `moderator` can read but cannot perform privileged actions.
+- `profiles` and `admin_roles` are intentionally not writable through the
+  frontend (no client policies), so administrators cannot be self-granted.
