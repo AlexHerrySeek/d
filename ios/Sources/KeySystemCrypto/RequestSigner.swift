@@ -36,7 +36,6 @@ public enum RequestSigner {
     }
 
     /// Sign [canonical] with the device key and return raw 64-byte P-1363 bytes.
-    /// */
     public static func sign(canonical: String, privateKey: P256.Signing.PrivateKey) throws -> Data {
         try privateKey.signature(for: Data(canonical.utf8), algorithm: .iecP1363)
     }

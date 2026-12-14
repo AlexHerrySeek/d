@@ -122,6 +122,15 @@ Artifacts are uploaded per workflow run; attach them to GitHub releases for
 distribution. The workflows do not publish to Maven Central or the App Store;
 that remains a release-owner step.
 
+> **Status as of 2026-12-14:** the workflows are committed and pushed to
+> `arena/724065a3-d`. The repository's GitHub account is currently locked for a
+> billing issue, so every run is rejected before any job starts with the
+> annotation *"The job was not started because your account is locked due to a
+> billing issue."* No native code has been compiled in this environment (there
+> is no JDK/Gradle or Xcode/Swift toolchain here); the first successful CI run
+> is therefore the compile gate for both SDKs. Until it passes, treat the
+> Android and iOS sources as authored and reviewed but not compiled.
+
 ## Native SDKs
 
 ### Android (Kotlin, API 24+)

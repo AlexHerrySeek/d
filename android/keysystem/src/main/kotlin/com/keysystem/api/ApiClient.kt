@@ -14,7 +14,6 @@ import com.keysystem.network.HttpTransport
 import com.keysystem.storage.AndroidKeystoreKeyStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Decodable
 import kotlinx.serialization.json.Json
 import org.json.JSONObject
 import java.net.URLEncoder
@@ -156,7 +155,7 @@ class ApiClient(
         return if (response.body.isBlank()) JSONObject() else JSONObject(response.body)
     }
 
-    private inline fun <reified T: Decodable> parse(response: HttpResponse): T {
+    private inline fun <reified T> parse(response: HttpResponse): T {
         val body = ensureSuccess(response)
         return json.decodeFromString<T>(body.toString())
     }

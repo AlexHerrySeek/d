@@ -10,7 +10,7 @@ import java.security.KeyPairGenerator
 import java.security.PrivateKey
 import java.security.Signature
 import java.security.interfaces.ECPublicKey
-import java.util.Base64
+import android.util.Base64
 import java.math.BigInteger
 
 /**
@@ -89,8 +89,7 @@ class AndroidKeystoreKeyStore(private val context: Context) {
     }
 
     private fun base64Url(bytes: ByteArray): String {
-        val encoded = Base64.encodeToString(bytes, Base64.NO_WRAP)
-        return encoded.replace('+', '-').replace('/', '_').removeSuffix("=")
+        Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
     }
 
     private companion object {

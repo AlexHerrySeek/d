@@ -1,5 +1,8 @@
 import Foundation
+
+#if canImport(UIKit)
 import UIKit
+#endif
 
 /// Stable, non-restricted device identifier.
 ///
@@ -17,12 +20,12 @@ public enum DeviceIdentity {
 
     private static let account = "hwid"
 
-    /// Return the stable HWID for this installation. */
+    /// Return the stable HWID for this installation.
     public static func hardwareId() throws -> String {
         if let stored = try KeychainStore.loadString(account: account), !stored.isEmpty {
             return stored
         }
-        let vendor = UIDevice.current.identifierForVendor?.uuidString
+        let vendor = vendorIdentifier()
         let derived = if let vendor {
             "ios-\(vendor.lowercased())"
         } else {
@@ -30,5 +33,15 @@ public enum DeviceIdentity {
         }
         try KeychainStore.saveString(derived, account: account)
         return derived
+    }
+
+    /// `identifierForVendor` is iOS-only; the test suite also builds on macOS,
+    /// where an ephemeral value keeps the identity stable for the process.
+    private static func vendorIdentifier() -> String? {
+        #if canImport(UIKit)
+        return UIDevice.current.identifierForVendor?.uuidString
+        #else
+        return nil
+        #endif
     }
 }

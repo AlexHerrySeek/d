@@ -31,7 +31,7 @@ public final class KeySystem {
         return KeySystem(api: api)
     }
 
-    /// Stable, non-restricted identifier for this installation. */
+    /// Stable, non-restricted identifier for this installation.
     public func getHWID() async throws -> String {
         try DeviceIdentity.hardwareId()
     }

@@ -42,7 +42,8 @@ public enum KeyCodec {
         var normalized = ""
         normalized.reserveCapacity(format.charCount)
         for byte in bytes {
-            normalized.append(alphabet[Int(byte & 0x1F)])
+            let index = alphabet.index(alphabet.startIndex, offsetBy: Int(byte & 0x1F))
+            normalized.append(alphabet[index])
         }
         return formatKey(normalized, format: format)
     }

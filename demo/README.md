@@ -46,6 +46,21 @@ replay detection, HMAC-style key digests, and expiry computed from the server
 clock — but it is **not** a security boundary and must never be used to protect
 real keys.
 
+## Deployment
+
+`demo/` is a static site with no build step. `vercel.json` pins
+`"framework": "other"` with empty build and install commands and
+`"outputDirectory": "."`, so a Vercel project whose root directory is `demo`
+serves the files exactly as committed.
+
+A Vercel project named `hwid-key-system` was created in the `Rosie Team`
+account and linked to this repository with root directory `demo` and empty
+build/install commands. Creating the first deployment through the API used in
+this session was rejected because the deployment endpoint requires a framework
+value that the connector cannot forward; the deployment itself is still
+pending. Either press "Deploy" on the project in the Vercel dashboard or run
+`vercel --prod` from a checkout — both use the same static configuration.
+
 ## Security notes
 
 - The demo never contacts the reference API; all state is in memory.

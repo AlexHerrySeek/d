@@ -102,7 +102,15 @@ data class RefreshResult(
 data class RevokeOptions(val reason: String? = null)
 
 @Serializable
-enum class KeyStatusValue { PENDING, ACTIVE, EXPIRED, REVOKED }
+enum class KeyStatusValue {
+    @SerialName("pending") PENDING,
+    @SerialName("active") ACTIVE,
+    @SerialName("expired") EXPIRED,
+    @SerialName("revoked") REVOKED,
+}
 
 @Serializable
-enum class RefreshMode { EXTEND, ROTATE }
+enum class RefreshMode {
+    @SerialName("extend") EXTEND,
+    @SerialName("rotate") ROTATE,
+}
