@@ -24,11 +24,12 @@ export function readDeviceToken(request: NextRequest): string | null {
 
 export async function resolveApplication(appId?: string): Promise<Application> {
   const admin = getAdminSupabase();
-  const query = appId ? admin.from("applications").select("*").eq("id", appId) : admin
-    .from("applications")
-    .select("*")
-    .limit(1);
-  const { data, error } = await query.maybeSingle();
+  // `maybeSingle()` cannot be combined with `.limit()` in supabase-js, so the
+  // "first application" fallback is resolved with a plain limit query.
+  const base = admin.from("applications").select("*");
+  const result = appId ? await base.eq("id", appId).maybeSingle() : await base.limit(1);
+  const { error } = result;
+  const data = appId ? result.data : (result.data ?? [])[0] ?? null;
   if (error) throw AppError.internal("Unable to load application configuration.");
   if (!data) throw AppError.notFound("Application not found.");
   const application = data as Application;

@@ -89,9 +89,11 @@ export async function getKeyForDevice(device: Device, options: { includeDeleted?
     .order("created_at", { ascending: false })
     .limit(1);
   if (!options.includeDeleted) query = query.is("deleted_at", null);
-  const { data, error } = await query.maybeSingle();
+  // `.limit(1)` plus `maybeSingle()` is rejected by supabase-js; read the single
+  // row out of the bounded result instead.
+  const { data, error } = await query;
   if (error) throw AppError.internal("Unable to load key.");
-  return (data as Key | null) ?? null;
+  return ((data as Key[] | null) ?? [])[0] ?? null;
 }
 
 export async function decryptKey(key: Key): Promise<string> {
