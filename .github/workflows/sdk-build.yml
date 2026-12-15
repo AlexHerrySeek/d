@@ -1,6 +1,7 @@
 name: SDK build
 
 on:
+  workflow_dispatch:
   push:
     branches: [main, "arena/**"]
     paths:
